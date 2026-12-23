@@ -1,28 +1,92 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>MEDSIM | Clinical Simulation</title><link rel="stylesheet" href="style.css">
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.0/three.min.js"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#07110f">
+<meta name="description" content="MEDSIM — an AI-driven clinical simulation beta. Make the decisions. Own the outcome.">
+<title>MEDSIM — Clinical Simulation</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css?v=012">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 </head>
 <body>
 <div id="game-root">
-  <div id="main-menu" class="screen">
-    <div class="menu-mark">M<span>+</span></div><div class="eyebrow">CLINICAL SIMULATION PLATFORM</div><h1>MED<span>SIM</span></h1>
-    <p class="tagline">Think clearly. Act decisively. Save lives.</p>
-    <div class="menu-actions"><button id="start-btn" class="primary">Enter the hospital <b>→</b></button><button id="skills-btn">Clinical skills academy</button><button id="explore-btn">Free roam</button></div>
-    <div class="menu-foot"><span>BUILD 0.9.4 · BETA</span><span>YOUR SHIFT STARTS NOW</span></div>
-  </div>
+  <section id="main-menu" class="screen welcome-screen">
+    <div class="welcome-top"><div class="menu-mark">M<span>+</span></div><div class="beta-tag"><i></i> PUBLIC BETA 0.12</div></div>
+    <div class="welcome-copy">
+      <div class="eyebrow">AI-DRIVEN CLINICAL SIMULATION</div>
+      <h1>MED<span>SIM</span></h1>
+      <p class="tagline">The patient is real enough. The decisions are yours.</p>
+      <p class="intro-copy">No answer menus. No diagnosis handed to you. Walk into the department, make your own assessment and see what happens next.</p>
+      <div class="menu-actions">
+        <button id="start-btn" class="primary hero-cta">Choose a case <b>↗</b></button>
+        <button id="skills-btn" class="secondary-cta">Skills laboratory <span>↗</span></button>
+        <button id="explore-btn" class="secondary-cta">Free roam <span>↗</span></button>
+      </div>
+    </div>
+    <div class="welcome-bottom"><span>MEDSIM / CLINICAL REASONING</span><span>BUILT FOR THE MOMENT BEFORE THE DIAGNOSIS</span></div>
+    <div class="welcome-orb orb-one"></div><div class="welcome-orb orb-two"></div>
+  </section>
+
+  <section id="case-select" class="screen case-screen hidden" aria-label="Choose a clinical case">
+    <div class="case-top"><button id="case-back" class="back-link">← Back</button><div class="beta-tag"><i></i> PUBLIC BETA 0.12</div></div>
+    <div class="case-heading"><div class="eyebrow">THE CASE FILES</div><h2>Choose your <span>next shift.</span></h2><p>You'll receive a handover, not a diagnosis. The rest is up to you.</p></div>
+    <div class="case-grid">
+      <button class="case-card case-live" data-case="sepsis">
+        <span class="case-index">01 / EMERGENCY MEDICINE</span><span class="case-symbol">✳</span>
+        <strong>Unwell patient</strong><span class="case-subtitle">Breathlessness · Fever · Hypotension</span>
+        <span class="case-meta"><i class="difficulty high"></i> HIGH ACUITY <b>PLAYABLE</b></span>
+        <span class="case-enter">Enter case ↗</span>
+      </button>
+      <button class="case-card case-live" data-case="asthma">
+        <span class="case-index">02 / ACUTE MEDICINE</span><span class="case-symbol">〰</span>
+        <strong>Can't catch my breath</strong><span class="case-subtitle">Young adult · Respiratory distress</span>
+        <span class="case-meta"><i class="difficulty high"></i> HIGH ACUITY <b>PLAYABLE</b></span>
+        <span class="case-enter">Enter case ↗</span>
+      </button>
+      <div class="case-card case-coming"><span class="case-index">03 / CARDIOLOGY</span><span class="case-symbol">♡</span><strong>Chest pain</strong><span class="case-subtitle">Undifferentiated chest pain</span><span class="case-meta">COMING SOON</span></div>
+      <div class="case-card case-coming"><span class="case-index">04 / PAEDIATRICS</span><span class="case-symbol">＋</span><strong>The febrile child</strong><span class="case-subtitle">Fever · Lethargy · Parental concern</span><span class="case-meta">COMING SOON</span></div>
+    </div>
+    <p class="case-footnote">Cases are fictional educational simulations. Clinical content is not validated for real patient care.</p>
+  </section>
+
   <div id="hud" class="hidden">
-    <header class="topbar"><div class="brand">MED<span>SIM</span></div><div class="location"><i></i><span id="department-label">EMERGENCY DEPARTMENT</span></div><div class="top-right"><span class="shift-pill">● ON SHIFT</span><span id="clock">08:00</span><button id="menu-btn" title="Menu">Ⅱ</button></div></header>
+    <header class="topbar">
+      <div class="brand">MED<span>SIM</span></div>
+      <div class="location"><i>●</i><span id="department-label">EMERGENCY DEPARTMENT</span></div>
+      <div class="top-right"><span class="shift-pill">● ON SHIFT</span><span id="clock">08:00</span><button id="menu-btn" title="Return to menu">Ⅱ</button></div>
+    </header>
     <div id="crosshair"></div><div id="interaction-prompt">Press <kbd>E</kbd> to interact</div>
-    <aside id="obs-monitor" class="glass hidden"><div class="panel-head"><span>LIVE MONITOR</span><span class="live-dot">● LIVE</span></div><div class="monitor-grid"><div><small>HEART RATE</small><strong id="hr">--</strong><em>bpm</em></div><div><small>BLOOD PRESSURE</small><strong id="bp">--</strong><em>mmHg</em></div><div><small>RESP RATE</small><strong id="rr">--</strong><em>/min</em></div><div><small>SpO₂</small><strong id="spo2">--</strong><em>%</em></div><div><small>TEMPERATURE</small><strong id="temp">--</strong><em>°C</em></div><div><small>GCS</small><strong id="gcs">--</strong><em>/15</em></div></div><div class="news-row">NEWS2 <b id="news">--</b><span id="trend">Awaiting observations</span></div><canvas id="mini-ecg" width="330" height="54"></canvas></aside>
-    <div id="objective" class="glass hidden"><small>CURRENT OBJECTIVE</small><strong id="objective-text">Find your patient</strong><div class="objective-progress"><i id="objective-bar"></i></div></div>
+    <aside id="obs-monitor" class="glass hidden">
+      <div class="panel-head"><span>LIVE MONITOR</span><span class="live-dot">● LIVE</span></div>
+      <div class="monitor-grid">
+        <div><small>HEART RATE</small><strong id="hr">--</strong><em>bpm</em></div>
+        <div><small>BLOOD PRESSURE</small><strong id="bp">--</strong><em>mmHg</em></div>
+        <div><small>RESP RATE</small><strong id="rr">--</strong><em>/min</em></div>
+        <div><small>SpO₂</small><strong id="spo2">--</strong><em>%</em></div>
+        <div><small>TEMPERATURE</small><strong id="temp">--</strong><em>°C</em></div>
+        <div><small>GCS</small><strong id="gcs">--</strong><em>/15</em></div>
+      </div>
+      <div class="news-row">NEWS2 <b id="news">--</b><span id="trend">Awaiting observations</span></div>
+      <canvas id="mini-ecg" width="330" height="54"></canvas>
+    </aside>
+    <div id="objective" class="glass hidden"><small>YOUR SHIFT</small><strong id="objective-text">Explore the department</strong><div class="objective-progress"><i id="objective-bar"></i></div></div>
     <div id="action-panel" class="glass hidden"><div class="panel-head"><span id="action-title">CLINICAL WORKSPACE</span><button id="close-actions">×</button></div><div id="action-content"></div></div>
-    <div id="chat-panel" class="glass hidden"><div class="panel-head"><span>CLINICAL TEAM COMMS</span><button id="close-chat">×</button></div><div id="transcript" aria-live="polite"></div><div class="chat-compose"><input id="chat-input" placeholder="Ask the patient or nurse…"><button id="talk-btn" title="Voice input">🎙</button><button id="send-btn">Send</button></div></div>
-    <div id="quickbar"><button data-open="actions">▦ <span>Clinical</span></button><button data-open="chat">◉ <span>Talk</span></button><button data-open="skills">✚ <span>Skills</span></button><button data-open="ecg">⌁ <span>ECG</span></button><button data-open="tasks">☷ <span>Tasks</span></button></div>
+    <div id="chat-panel" class="glass hidden"><div class="panel-head"><span>TEAM COMMUNICATION</span><button id="close-chat">×</button></div><div id="transcript" aria-live="polite"></div><div class="chat-compose"><input id="chat-input" placeholder="Speak naturally. Ask, examine, order or instruct…"><button id="send-btn">Send ↗</button></div></div>
+    <div id="quickbar">
+      <button data-open="actions">▦ <span>Clinical</span></button>
+      <button data-open="chat">◉ <span>Comms</span></button>
+      <button data-open="skills">✚ <span>Skills</span></button>
+      <button data-open="ecg">⌁ <span>ECG</span></button>
+      <button data-open="tasks">☷ <span>Notes</span></button>
+    </div>
     <div id="toast" role="status"></div>
   </div>
 </div>
-<script src="game.js"></script>
-</body></html>
+<script src="config.js?v=012"></script>
+<script src="game.js?v=012"></script>
+</body>
+</html>
