@@ -122,14 +122,30 @@ const procedures = {
 function material(color, roughness=.82){return new THREE.MeshStandardMaterial({color,roughness});}
 function addBox(x,y,z,w,h,d,color){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material(color));m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;scene.add(m);return m;}
 function addPerson(x,y,z,color,lying=false){
+ // Deliberately stylised, softly proportioned staff/patient models.
+ // This avoids the unsettling featureless mannequin silhouette of 0.12.
  const g=new THREE.Group();
- const torso=new THREE.Mesh(new THREE.CylinderGeometry(.27,.34,.9,12),material(color));torso.position.y=.85;g.add(torso);
- const head=new THREE.Mesh(new THREE.SphereGeometry(.22,14,12),material(0xd8ae91));head.position.y=1.48;g.add(head);
- for(const s of [-1,1]){
-  const arm=new THREE.Mesh(new THREE.CylinderGeometry(.075,.09,.72,10),material(color));arm.position.set(s*.38,.83,0);arm.rotation.z=s*.22;g.add(arm);
-  const leg=new THREE.Mesh(new THREE.CylinderGeometry(.09,.11,.72,10),material(0x34453f));leg.position.set(s*.15,.18,0);g.add(leg);
+ const skin=material(0xc99578), uniform=material(color), dark=material(0x34443e), shoe=material(0x26332f);
+ const torso=new THREE.Mesh(new THREE.CylinderGeometry(.27,.31,.78,16),uniform);
+ torso.position.y=1.02;g.add(torso);
+ const neck=new THREE.Mesh(new THREE.CylinderGeometry(.075,.085,.16,12),skin);neck.position.y=1.47;g.add(neck);
+ const head=new THREE.Mesh(new THREE.SphereGeometry(.205,20,16),skin);head.scale.set(.9,1.12,.92);head.position.y=1.68;g.add(head);
+ const hair=new THREE.Mesh(new THREE.SphereGeometry(.207,16,10,0,Math.PI*2,0,Math.PI*.48),material(0x4b4038));hair.position.set(0,1.79,-.012);g.add(hair);
+ const eyeMat=new THREE.MeshBasicMaterial({color:0x27332f});
+ for(const side of [-1,1]){const eye=new THREE.Mesh(new THREE.SphereGeometry(.018,8,8),eyeMat);eye.position.set(side*.067,1.70,.18);g.add(eye);}
+ const armGeo=new THREE.CylinderGeometry(.065,.085,.62,12);
+ for(const side of [-1,1]){
+   const upper=new THREE.Mesh(armGeo,uniform);upper.position.set(side*.34,1.02,0);upper.rotation.z=side*.13;g.add(upper);
+   const hand=new THREE.Mesh(new THREE.SphereGeometry(.075,10,8),skin);hand.position.set(side*.39,.69,.015);g.add(hand);
+   const leg=new THREE.Mesh(new THREE.CylinderGeometry(.085,.105,.68,12),dark);leg.position.set(side*.14,.34,0);g.add(leg);
+   const foot=new THREE.Mesh(new THREE.BoxGeometry(.14,.09,.25),shoe);foot.position.set(side*.14,.045,.055);g.add(foot);
  }
- g.position.set(x,y,z);if(lying){g.rotation.z=Math.PI/2;g.position.y=.9;}scene.add(g);return g;
+ // Simple collar and ID badge make staff visually legible at game distance.
+ const collar=new THREE.Mesh(new THREE.BoxGeometry(.18,.08,.035),material(0xf1f3ee));collar.position.set(0,1.36,.255);g.add(collar);
+ const badge=new THREE.Mesh(new THREE.BoxGeometry(.09,.12,.018),material(0xe8f2ec));badge.position.set(.12,1.18,.27);g.add(badge);
+ g.position.set(x,y,z);
+ if(lying){g.rotation.z=Math.PI/2;g.position.y=.9;}
+ scene.add(g);return g;
 }
 function addSign(label,x,y,z){const c=document.createElement('canvas');c.width=512;c.height=96;const ctx=c.getContext('2d');ctx.fillStyle='#103b31';ctx.fillRect(0,0,512,96);ctx.fillStyle='#c6f4e1';ctx.font='bold 34px Arial';ctx.fillText(label,22,61);const tex=new THREE.CanvasTexture(c);const m=new THREE.Mesh(new THREE.PlaneGeometry(4,.75),new THREE.MeshBasicMaterial({map:tex}));m.position.set(x,y,z);scene.add(m);}
 function buildHospital(){
@@ -176,7 +192,7 @@ function bindUI(){
  $('close-actions').onclick=closePanel;$('close-chat').onclick=()=>$('chat-panel').classList.add('hidden');
  $('send-btn').onclick=sendChat;$('chat-input').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendChat();}});
  document.querySelectorAll('#quickbar button').forEach(b=>b.onclick=()=>openPanel(b.dataset.open));
- document.addEventListener('keydown',e=>{keys[e.code]=true;if(e.code==='KeyE')interact();if(e.code==='Escape'){closePanel();$('chat-panel').classList.add('hidden');}});
+ document.addEventListener('keydown',e=>{const tag=(e.target&&e.target.tagName||'').toLowerCase();const typing=tag==='input'||tag==='textarea'||e.target?.isContentEditable;if(typing){if(e.key==='Escape'){e.target.blur();}return;}keys[e.code]=true;if(e.code==='KeyE')interact();if(e.code==='Escape'){closePanel();$('chat-panel').classList.add('hidden');}});
  document.addEventListener('keyup',e=>keys[e.code]=false);
  renderer.domElement.addEventListener('click',()=>{if(!$('main-menu').classList.contains('hidden')||!$('case-select').classList.contains('hidden')||!$('action-panel').classList.contains('hidden'))return;renderer.domElement.requestPointerLock?.();});
  document.addEventListener('pointerlockchange',()=>locked=document.pointerLockElement===renderer.domElement);
