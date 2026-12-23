@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MEDSIM | Clinical Simulation</title><link rel="stylesheet" href="style.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+</head>
+<body>
+<div id="game-root">
+  <div id="main-menu" class="screen">
+    <div class="menu-mark">M<span>+</span></div><div class="eyebrow">CLINICAL SIMULATION PLATFORM</div><h1>MED<span>SIM</span></h1>
+    <p class="tagline">Think clearly. Act decisively. Save lives.</p>
+    <div class="menu-actions"><button id="start-btn" class="primary">Enter the hospital <b>→</b></button><button id="skills-btn">Clinical skills academy</button><button id="explore-btn">Free roam</button></div>
+    <div class="menu-foot"><span>BUILD 0.9.4 · BETA</span><span>YOUR SHIFT STARTS NOW</span></div>
+  </div>
+  <div id="hud" class="hidden">
+    <header class="topbar"><div class="brand">MED<span>SIM</span></div><div class="location"><i></i><span id="department-label">EMERGENCY DEPARTMENT</span></div><div class="top-right"><span class="shift-pill">● ON SHIFT</span><span id="clock">08:00</span><button id="menu-btn" title="Menu">Ⅱ</button></div></header>
+    <div id="crosshair"></div><div id="interaction-prompt">Press <kbd>E</kbd> to interact</div>
+    <aside id="obs-monitor" class="glass hidden"><div class="panel-head"><span>LIVE MONITOR</span><span class="live-dot">● LIVE</span></div><div class="monitor-grid"><div><small>HEART RATE</small><strong id="hr">--</strong><em>bpm</em></div><div><small>BLOOD PRESSURE</small><strong id="bp">--</strong><em>mmHg</em></div><div><small>RESP RATE</small><strong id="rr">--</strong><em>/min</em></div><div><small>SpO₂</small><strong id="spo2">--</strong><em>%</em></div><div><small>TEMPERATURE</small><strong id="temp">--</strong><em>°C</em></div><div><small>GCS</small><strong id="gcs">--</strong><em>/15</em></div></div><div class="news-row">NEWS2 <b id="news">--</b><span id="trend">Awaiting observations</span></div><canvas id="mini-ecg" width="330" height="54"></canvas></aside>
+    <div id="objective" class="glass hidden"><small>CURRENT OBJECTIVE</small><strong id="objective-text">Find your patient</strong><div class="objective-progress"><i id="objective-bar"></i></div></div>
+    <div id="action-panel" class="glass hidden"><div class="panel-head"><span id="action-title">CLINICAL WORKSPACE</span><button id="close-actions">×</button></div><div id="action-content"></div></div>
+    <div id="chat-panel" class="glass hidden"><div class="panel-head"><span>CLINICAL TEAM COMMS</span><button id="close-chat">×</button></div><div id="transcript" aria-live="polite"></div><div class="chat-compose"><input id="chat-input" placeholder="Ask the patient or nurse…"><button id="talk-btn" title="Voice input">🎙</button><button id="send-btn">Send</button></div></div>
+    <div id="quickbar"><button data-open="actions">▦ <span>Clinical</span></button><button data-open="chat">◉ <span>Talk</span></button><button data-open="skills">✚ <span>Skills</span></button><button data-open="ecg">⌁ <span>ECG</span></button><button data-open="tasks">☷ <span>Tasks</span></button></div>
+    <div id="toast" role="status"></div>
+  </div>
+</div>
+<script src="game.js"></script>
+</body></html>
